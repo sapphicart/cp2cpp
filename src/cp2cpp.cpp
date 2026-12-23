@@ -3,13 +3,19 @@
 #include <fileapi.h>
 #include <heapapi.h>
 #include <processthreadsapi.h>
+#include "shellfunc.h"
+#include <winbase.h>
 
 void GetSrcFile(HANDLE src, HANDLE dest);
 void CopyDestToSrc(HANDLE src, HANDLE dest, char* mallocPtr, __int64 filSize);
 
 int main() {
-	HANDLE src = CreateFileA("F:\\TextFile.txt", GENERIC_READ, NULL, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	HANDLE dest = CreateFileA("F:\\NewFile.txt", GENERIC_READ | GENERIC_WRITE, NULL, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+	LPWSTR* args = CommandLineArgs();
+
+	HANDLE src = CreateFileW(args[1], GENERIC_READ, NULL, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	HANDLE dest = CreateFileW(args[2], GENERIC_READ | GENERIC_WRITE, NULL, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+
+	LocalFree(args);
 
 	if (src == INVALID_HANDLE_VALUE || dest == INVALID_HANDLE_VALUE) {
 		std::cout << "Error during file creation/opening.\n";
